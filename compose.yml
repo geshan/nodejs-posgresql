@@ -1,8 +1,7 @@
-version: '3.8'
 services:
   db:
-    image: postgres:14.1-alpine
-    restart: always
+    image: postgres:19-alpine
+    restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s
@@ -12,22 +11,23 @@ services:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
     ports:
-      - '5432:5432'
-    volumes: 
-      - db:/var/lib/postgresql/data
+      - "5432:5432"
+    volumes:
+      - db:/var/lib/postgresql
       - ./db/init.sql:/docker-entrypoint-initdb.d/create_tables.sql
+
   api:
     container_name: quotes-api
     build:
       context: ./
       target: production
     image: quotes-api
-    restart: always
+    restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
     ports:
-      - 3000:3000
+      - "3000:3000"
     environment:
       NODE_ENV: production
       DB_HOST: db
@@ -38,6 +38,17 @@ services:
     volumes:
       - ./:/src
       - /src/node_modules
+
+  adminer:
+    image: adminer:latest
+    profiles: ["debug"]
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+
 volumes:
   db:
     driver: local
