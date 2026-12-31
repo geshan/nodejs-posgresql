@@ -2,12 +2,23 @@ const db = require('./db');
 const helper = require('../helper');
 const config = require('../config');
 
-async function getMultiple(page = 1) {
+async function getMultiple(page = 1, author) {
   const offset = helper.getOffset(page, config.listPerPage);
-  const rows = await db.query(
-    'SELECT id, quote, author FROM quote OFFSET $1 LIMIT $2', 
-    [offset, config.listPerPage]
-  );
+  const trimmedAuthor = typeof author === 'string' ? author.trim() : '';
+
+  let query = 'SELECT id, quote, author FROM quote';
+  const params = [];
+
+  if (trimmedAuthor) {
+    const escapedAuthor = trimmedAuthor.replace(/[\\%_]/g, '\\$&');
+    params.push(`%${escapedAuthor}%`);
+    query += ` WHERE author ILIKE $${params.length}`;
+  }
+
+  params.push(config.listPerPage, offset);
+  query += ` LIMIT $${params.length - 1} OFFSET $${params.length}`;
+
+  const rows = await db.query(query, params);
   const data = helper.emptyOrRows(rows);
   const meta = {page};
 

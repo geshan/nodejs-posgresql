@@ -21,3 +21,36 @@ A demo Quotes REST API using Node.js and PostgreSQL. Built with Express Js for t
 ### Running on Vercel
 
 At: [https://nodejs-postgresql.vercel.app/quotes](https://nodejs-postgresql.vercel.app/quotes)
+
+## API Endpoints
+
+### `GET /quotes`
+
+Returns a paginated list of quotes.
+
+- **Query Parameters:**
+  - `page` (optional, default: `1`): Page number for pagination.
+  - `author` (optional): Filter quotes by author using a case-insensitive partial match (e.g. `/quotes?author=martin` or `/quotes?page=1&author=fowler`). Empty or whitespace-only values are ignored.
+
+- **Example Response (`200 OK`):**
+```json
+{
+  "data": [
+    {
+      "id": 2,
+      "quote": "Any fool can write code that a computer can understand. Good programmers write code that humans can understand.",
+      "author": "Martin Fowler"
+    }
+  ],
+  "meta": {
+    "page": 1
+  }
+}
+```
+
+## Running Tests
+
+```bash
+npm test
+```
+
